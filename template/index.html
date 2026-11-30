@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0b1020">
+    <title>Dockerized Flask App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b1020;
+            --panel: rgba(17, 25, 45, .88);
+            --panel-soft: #151f38;
+            --border: rgba(148, 163, 184, .16);
+            --text: #eef3ff;
+            --muted: #94a3b8;
+            --accent: #8b7cff;
+            --accent-2: #39c6ef;
+            --success: #42d6a4;
+            --shadow: 0 28px 80px rgba(0, 0, 0, .42);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 32px 18px;
+            color: var(--text);
+            font-family: "DM Sans", sans-serif;
+            line-height: 1.6;
+            background:
+                radial-gradient(ellipse at 12% 8%, rgba(139, 124, 255, .19), transparent 34%),
+                radial-gradient(ellipse at 88% 85%, rgba(57, 198, 239, .13), transparent 32%),
+                var(--bg);
+        }
+
+        .app-shell { width: min(100%, 760px); }
+
+        .topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin: 0 4px 18px;
+        }
+
+        .brand { display: flex; align-items: center; gap: 11px; }
+        .brand-mark {
+            width: 42px; height: 42px; display: grid; place-items: center;
+            border: 1px solid rgba(139, 124, 255, .38);
+            border-radius: 13px;
+            color: #fff;
+            font: 700 20px "Space Grotesk", sans-serif;
+            background: linear-gradient(145deg, rgba(139,124,255,.3), rgba(57,198,239,.16));
+            box-shadow: 0 8px 24px rgba(91, 85, 220, .2);
+        }
+        .brand-name { font: 700 15px "Space Grotesk", sans-serif; letter-spacing: -.2px; }
+        .brand-caption { color: var(--muted); font-size: 11px; letter-spacing: .11em; text-transform: uppercase; }
+
+        .status {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 7px 11px; border: 1px solid rgba(66,214,164,.2);
+            border-radius: 999px; color: #a7f3d0; background: rgba(66,214,164,.07);
+            font-size: 12px; font-weight: 600; white-space: nowrap;
+        }
+        .status-dot {
+            width: 7px; height: 7px; border-radius: 50%; background: var(--success);
+            box-shadow: 0 0 12px rgba(66,214,164,.8);
+        }
+
+        .card {
+            overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+            background: var(--panel);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(18px);
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            padding: 38px 40px 30px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(120deg, rgba(139,124,255,.12), transparent 58%);
+        }
+        .hero::after {
+            content: ""; position: absolute; width: 220px; height: 220px;
+            right: -75px; top: -105px; border: 1px solid rgba(139,124,255,.17);
+            border-radius: 50%; box-shadow: 0 0 0 24px rgba(139,124,255,.035), 0 0 0 48px rgba(139,124,255,.025);
+            pointer-events: none;
+        }
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            margin-bottom: 15px; color: #b9b1ff;
+            font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+        }
+        .eyebrow-mark { width: 6px; height: 6px; border-radius: 2px; background: var(--accent-2); }
+        h1 {
+            max-width: 570px;
+            font: 700 clamp(30px, 5vw, 43px)/1.12 "Space Grotesk", sans-serif;
+            letter-spacing: -1.7px;
+        }
+        h1 span {
+            background: linear-gradient(100deg, #a99eff 12%, #65dafa 90%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .subtitle { max-width: 540px; margin-top: 13px; color: var(--muted); font-size: 14px; }
+
+        .architecture {
+            display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-top: 25px;
+        }
+        .arch-node {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 8px 12px; border: 1px solid var(--border);
+            border-radius: 10px; background: rgba(10,16,32,.42);
+            color: #dce5f7; font-size: 12px; font-weight: 600;
+        }
+        .arch-icon { color: #9c91ff; font-size: 14px; }
+        .arch-arrow { color: #65738d; font-size: 13px; }
+
+        main { padding: 28px 40px 8px; }
+        .section-heading {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 12px; margin-bottom: 15px;
+        }
+        .section-title { font: 600 16px "Space Grotesk", sans-serif; }
+        .message-count {
+            min-width: 29px; padding: 3px 9px; text-align: center;
+            border: 1px solid var(--border); border-radius: 999px;
+            color: #c5bcff; background: rgba(139,124,255,.1);
+            font-size: 11px; font-weight: 700;
+        }
+
+        .messages {
+            display: flex; flex-direction: column; gap: 10px;
+            max-height: 310px; overflow-y: auto; padding: 2px 5px 2px 2px;
+            scroll-behavior: smooth;
+        }
+        .messages::-webkit-scrollbar { width: 5px; }
+        .messages::-webkit-scrollbar-thumb { border-radius: 9px; background: #34415e; }
+        .messages p {
+            position: relative; padding: 13px 16px 13px 19px;
+            border: 1px solid var(--border); border-radius: 12px;
+            background: linear-gradient(110deg, rgba(30,42,69,.82), rgba(21,31,56,.72));
+            color: #e4ebfa; font-size: 14px; overflow-wrap: anywhere;
+            animation: appear .22s ease-out;
+        }
+        .messages p::before {
+            content: ""; position: absolute; left: 0; top: 12px; bottom: 12px;
+            width: 3px; border-radius: 0 4px 4px 0;
+            background: linear-gradient(var(--accent), var(--accent-2));
+        }
+        .empty {
+            padding: 32px 18px; border: 1px dashed rgba(148,163,184,.25);
+            border-radius: 14px; color: var(--muted); text-align: center; font-size: 13px;
+            background: rgba(15,23,42,.28);
+        }
+        .empty[hidden] { display: none; }
+        .empty-symbol { display: block; margin-bottom: 8px; color: #9c91ff; font-size: 22px; }
+
+        form {
+            display: flex; gap: 10px; padding: 20px 40px 30px;
+        }
+        input[type="text"] {
+            flex: 1; min-width: 0; padding: 14px 16px;
+            border: 1px solid rgba(148,163,184,.2); border-radius: 12px;
+            outline: none; background: #0e172b; color: var(--text);
+            font: inherit; font-size: 14px;
+            transition: border-color .18s, box-shadow .18s;
+        }
+        input[type="text"]::placeholder { color: #71809b; }
+        input[type="text"]:focus {
+            border-color: var(--accent); box-shadow: 0 0 0 3px rgba(139,124,255,.15);
+        }
+        input[type="submit"] {
+            min-width: 105px; padding: 0 20px; border: 0; border-radius: 12px;
+            color: #fff; background: linear-gradient(110deg, #8172f6, #4b9fe8);
+            font: 700 13px "DM Sans", sans-serif; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(100,105,235,.2);
+            transition: transform .18s, filter .18s, opacity .18s;
+        }
+        input[type="submit"]:hover { transform: translateY(-1px); filter: brightness(1.1); }
+        input[type="submit"]:focus-visible { outline: 2px solid #c4baff; outline-offset: 3px; }
+        input[type="submit"]:disabled { opacity: .55; cursor: progress; transform: none; }
+
+        footer {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 10px; padding: 16px 40px;
+            border-top: 1px solid var(--border); background: rgba(9,15,29,.48);
+            color: var(--muted); font-size: 11px;
+        }
+        .served-by { display: inline-flex; align-items: center; gap: 8px; }
+        .server-icon { color: #9c91ff; font-size: 13px; }
+        .footer-label { color: #7f8ba4; }
+
+        @keyframes appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+        }
+        @media (max-width: 560px) {
+            body { padding: 18px 12px; }
+            .topline { margin: 0 2px 13px; }
+            .hero { padding: 29px 23px 24px; }
+            main { padding: 23px 23px 5px; }
+            form { padding: 17px 23px 24px; }
+            footer { padding: 15px 23px; }
+            .architecture { gap: 7px; }
+            .arch-node { padding: 7px 9px; font-size: 11px; }
+        }
+        @media (max-width: 390px) {
+            .brand-caption { display: none; }
+            form { flex-direction: column; }
+            input[type="submit"] { min-height: 46px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <div class="topline">
+            <div class="brand">
+                <div class="brand-mark" aria-hidden="true">DF</div>
+                <div>
+                    <div class="brand-name">Dockerized Flask App</div>
+                    <div class="brand-caption">Two-tier application</div>
+                </div>
+            </div>
+            <div class="status"><span class="status-dot"></span> Application interface</div>
+        </div>
+
+        <div class="card">
+            <header class="hero">
+                <div class="eyebrow"><span class="eyebrow-mark"></span> Flask + MySQL · Containerized</div>
+                <h1>Simple messaging.<br><span>Modern architecture.</span></h1>
+                <p class="subtitle">Send a message through the Flask application and store it in the MySQL database.</p>
+                <div class="architecture" aria-label="Application flow: Browser to Flask to MySQL">
+                    <span class="arch-node"><span class="arch-icon">▣</span> Browser</span>
+                    <span class="arch-arrow" aria-hidden="true">→</span>
+                    <span class="arch-node"><span class="arch-icon">⌘</span> Flask</span>
+                    <span class="arch-arrow" aria-hidden="true">→</span>
+                    <span class="arch-node"><span class="arch-icon">▤</span> MySQL</span>
+                </div>
+            </header>
+
+            <main>
+                <div class="section-heading">
+                    <h2 class="section-title">Message activity</h2>
+                    <span class="message-count" id="count">{{ messages|length }}</span>
+                </div>
+                <div class="messages" id="messages" aria-live="polite">
+                    {% for message in messages %}
+                        <p>{{ message[0] }}</p>
+                    {% endfor %}
+                </div>
+                <div class="empty" id="empty" {% if messages %}hidden{% endif %}>
+                    <span class="empty-symbol" aria-hidden="true">✧</span>
+                    No messages yet. Start the conversation.
+                </div>
+            </main>
+
+            <form id="messageForm">
+                <label for="new_message" hidden>Message</label>
+                <input type="text" id="new_message" name="new_message" placeholder="Write a message..." autocomplete="off" required>
+                <input type="submit" value="Send message">
+            </form>
+
+            <footer>
+                <span class="served-by"><span class="server-icon" aria-hidden="true">▣</span> Served by {{ hostname }}</span>
+                <span class="footer-label">Dockerized Flask Application</span>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("messageForm");
+        const input = document.getElementById("new_message");
+        const list = document.getElementById("messages");
+        const empty = document.getElementById("empty");
+        const count = document.getElementById("count");
+        const button = form.querySelector("input[type='submit']");
+
+        list.scrollTop = list.scrollHeight;
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault(); // Prevent page reload
+
+            const message = input.value.trim();
+            if (message === "") {
+                alert("Message cannot be empty!");
+                return;
+            }
+
+            button.disabled = true;
+            try {
+                const res = await fetch("/submit", {
+                    method: "POST",
+                    body: new URLSearchParams({ new_message: message }),
+                });
+                const data = await res.json();
+                if (data && data.message) {
+                    const p = document.createElement("p");
+                    p.textContent = data.message; // textContent: never parsed as HTML
+                    list.appendChild(p);
+                    list.scrollTop = list.scrollHeight;
+                    empty.hidden = true;
+                    count.textContent = list.children.length;
+                    input.value = "";
+                    input.focus();
+                } else {
+                    console.error("Unexpected response format:", data);
+                }
+            } catch (err) {
+                console.error("Request failed:", err);
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
