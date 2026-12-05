@@ -754,7 +754,7 @@ docker network ls
 ```
 ---
 
-## Screenshots
+
 
 ![Screenshot 1](./screenshots/02-application-homepage.png)
 
