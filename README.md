@@ -753,34 +753,5 @@ docker inspect mysql
 docker network ls
 ```
 
----
 
-# Security and Production Considerations
-
-This project demonstrates several useful security practices, but it is a learning and demonstration application rather than a fully production-hardened deployment.
-
-### Implemented Practices
-
-- Application runs using a non-root Linux user.
-- Database configuration is externalized through environment variables.
-- Flask runs using Gunicorn rather than the development server.
-- Database data is stored in a persistent volume.
-- Flask health checks use a dedicated endpoint.
-
-### Recommended Improvements
-
-For a production-oriented implementation, consider:
-
-1. Store database credentials in AWS Secrets Manager or another secrets management solution.
-2. Avoid default database credentials.
-3. Do not expose MySQL port 3306 publicly.
-4. Add HTTPS using a reverse proxy or load balancer.
-5. Implement database backups and recovery procedures.
-6. Add application-level validation for submitted messages.
-7. Add connection retry and timeout handling.
-8. Use image scanning tools to identify container vulnerabilities.
-9. Add CI/CD automation using Jenkins or GitHub Actions.
-10. Deploy the application using AWS ECS or Amazon EKS when required.
-
----
 
